@@ -130,17 +130,22 @@ function loadProblem(problem: ProblemConfig): LoadedProblem {
     };
 }
 
-// replace $$, $<name> and $n by the matched values
-function expandProblemMessage(template: string, search: RegExpExecArray): string {
+// replace $$, $<name> and $n by the matched values (optionally escaped)
+function expandMessage(template: string, search: RegExpExecArray, escape: (value: string) => string = (value) => value): string {
     return template.replace(/\$(\$|<([^>]*)>|(\d+))/g, (all: string, token: string, name?: string, num?: string): string => {
         if (token === '$') {
             return '$';
         }
         if (name !== undefined) {
-            return search.groups?.[name] ?? '';
+            return escape(search.groups?.[name] ?? '');
         }
-        return search[Number(num)] ?? '';
+        return escape(search[Number(num)] ?? '');
     });
+}
+
+// escape all ASCII punctuation to keep matched text literal in markdown/html
+function escapeMarkdown(value: string): string {
+    return value.replace(/[!-\/:-@\[-`{-~]/g, '\\$&');
 }
 
 export interface LoadedRegex {
@@ -495,7 +500,7 @@ class Parser {
                                 htmlHovermessage.supportHtml = true;
                                 htmlHovermessage.isTrusted = true;
                                 htmlHovermessage.supportThemeIcons = true;
-                                htmlHovermessage.appendMarkdown(decoration.hoverMessage);
+                                htmlHovermessage.appendMarkdown(expandMessage(decoration.hoverMessage, search, escapeMarkdown));
                                 cacheRanges[decoration.decoration].push({
                                     range: vsRange,
                                     hoverMessage: htmlHovermessage,
@@ -510,7 +515,7 @@ class Parser {
                             }
                             if (decoration.problem) {
                                 const problem: LoadedProblem = decoration.problem;
-                                let diagnostic = new vscode.Diagnostic(vsRange, expandProblemMessage(problem.message, search), problem.severity);
+                                let diagnostic = new vscode.Diagnostic(vsRange, expandMessage(problem.message, search), problem.severity);
                                 diagnostic.source = problem.source;
                                 diagnostic.code = problem.code;
                                 diagnostic.tags = problem.tags;

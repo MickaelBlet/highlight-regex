@@ -1120,7 +1120,7 @@
 											"array"
 										],
 										"title": "hoverMessage",
-										"description": "A message that should be rendered when hovering over the decoration.",
+										"description": "A message that should be rendered when hovering over the decoration. Supports $0..$n, $<name> (capture groups) and $$.",
 										"items": {
 											"type": "string",
 											"title": "line of message"

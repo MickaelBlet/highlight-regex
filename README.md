@@ -91,7 +91,7 @@ The first object level can include the following properties:
 |**regex**|The regex pattern to be applied (string or strings list)|
 |**regexFlag**|The flag for the regex (default is **highlight.regex.defaultRegexFlag**)|
 |**regexLimit**|The limit on how many matches the regex can find (default is **highlight.regex.defaultRegexLimit**)|
-|**decorations**|A list of [VS Code decorations](https://code.visualstudio.com/api/references/vscode-api#DecorationRenderOptions)<br>- Optionnal **index** property to indicate the index or name of the matched regex group.<br>- Optionnal **hoverMessage** property to add a message when hovering over a match group<br>- Optionnal **problem** property to report a match group in the Problems panel (`message`, `severity`, `source`, `code`, `codeUrl`, `tags`)|
+|**decorations**|A list of [VS Code decorations](https://code.visualstudio.com/api/references/vscode-api#DecorationRenderOptions)<br>- Optionnal **index** property to indicate the index or name of the matched regex group.<br>- Optionnal **hoverMessage** property to add a message when hovering over a match group (supports `$0..$n`, `$<name>`, `$$`)<br>- Optionnal **problem** property to report a match group in the Problems panel (`message`, `severity`, `source`, `code`, `codeUrl`, `tags`)|
 |**regexes**|A list of child [Regexes child settings](#regexes-child-settings)|
 
 ### Default "highlight.regex.regexes" setting
