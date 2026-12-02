@@ -1,0 +1,98 @@
+<html>
+<head>
+<link rel="stylesheet" href="style.css">
+<style>
+.tag {
+    color: #FFAA00;
+    text-decoration: underline wavy #CCA700;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 3px;
+}
+.problems {
+    margin: 8px auto 0 auto;
+    padding: 8px 10px;
+    background: #181818;
+    color: #CCCCCC;
+    border-radius: 4px;
+    border: 1px solid #333333;
+    width: fit-content;
+    min-width: 520px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 24px;
+}
+.tabs {
+    border-bottom: 1px solid #333333;
+    margin-bottom: 4px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+.tabs > span {
+    display: inline-flex;
+    align-items: center;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #E7E7E7;
+    color: #E7E7E7;
+}
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background: #616161;
+    color: #FFFFFF;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1;
+    margin-left: 6px;
+}
+.file {
+    display: flex;
+    align-items: center;
+}
+.file .dir {
+    color: #9D9D9D;
+    margin-left: 4px;
+}
+.item {
+    padding-left: 22px;
+    white-space: nowrap;
+}
+.warn {
+    display: inline-block;
+    width: 16px;
+    color: #CCA700;
+    margin-right: 6px;
+}
+.code {
+    color: #9D9D9D;
+    margin-left: 6px;
+}
+.code a {
+    color: #3794FF;
+    text-decoration: underline;
+}
+.pos {
+    color: #9D9D9D;
+    margin-left: 6px;
+}
+</style>
+</head>
+<body>
+<pre>
+<span class="cmt"># <span class="tag">TODO</span>: refactor this function</span>
+<span class="kw">def</span> <span class="fnc">process</span>(<span class="mvar">data</span>):
+    <span class="cmt"># <span class="tag">FIXME</span>: handle empty input</span>
+    <span class="kww">return</span> <span class="mvar">data</span>
+</pre>
+<div class="problems">
+    <div class="tabs"><span>PROBLEMS<span class="badge">2</span></span></div>
+    <div class="file">&#9662; main.py<span class="dir">src</span><span class="badge">2</span></div>
+    <div class="item"><span class="warn">&#9888;</span>TODO: refactor this function<span class="code">todo(<a>T001</a>)</span><span class="pos">[Ln 1, Col 3]</span></div>
+    <div class="item"><span class="warn">&#9888;</span>FIXME: handle empty input<span class="code">todo(<a>T001</a>)</span><span class="pos">[Ln 3, Col 7]</span></div>
+</div>
+</body>
+</html>

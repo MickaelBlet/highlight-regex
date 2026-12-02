@@ -100,6 +100,10 @@
 ]
 ```
 
+<p align="center">
+  <img src="images/problem.png" >
+</p>
+
 ## Highlight extra space end fo line
 ```jsonc
 "highlight.regex.regexes": [
