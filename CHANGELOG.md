@@ -3,6 +3,7 @@
 ## [Unreleased]
 ### New Features
 * Decoration property `problem` (`message`, `severity`, `source`, `code`, `codeUrl`, `tags`) to report a matched group in the Problems panel; `message` supports `$0..$n`, `$<name>` and `$$`.
+* `hoverMessage` supports `$0..$n`, `$<name>` and `$$` (matched text is escaped).
 ### Build
 * Generate `package.json` from a Liquid template (`scripts/package.liquid.json`) with `scripts/generate.js` (LiquidJS fetched on demand via `npx`) instead of Jinja/Python.
 * Replace `scripts/build.sh` with `npm run generate`, `npm run deliver` and `npm run deliver:install`; the version is taken from the current `package.json`.
