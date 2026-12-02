@@ -23,7 +23,7 @@ SOFTWARE.
 */
 
 import * as vscode from 'vscode';
-import { extensionId } from '../constants';
+import { extensionId, extensionName } from '../constants';
 import { log } from '../logger';
 import { manager } from '../manager';
 import { getGroupSources, getNamedGroupIndexes } from './named-groups';
@@ -34,9 +34,19 @@ interface Configuration {
     defaultRegexFlag: string;
 }
 
+interface ProblemConfig {
+    message?: string | string[];
+    severity?: 'error' | 'warning' | 'information' | 'hint';
+    source?: string;
+    code?: string | number;
+    codeUrl?: string;
+    tags?: ('unnecessary' | 'deprecated')[];
+}
+
 interface DecorationConfig extends vscode.DecorationRenderOptions {
     index?: number | string;
     hoverMessage?: string | string[];
+    problem?: ProblemConfig;
 }
 
 interface RegexConfig {
@@ -57,10 +67,80 @@ interface RegexListConfig {
     regexes?: RegexConfig[];
 }
 
+export interface LoadedProblem {
+    message: string;
+    severity: vscode.DiagnosticSeverity;
+    source: string;
+    code?: string | number | { value: string | number; target: vscode.Uri };
+    tags?: vscode.DiagnosticTag[];
+}
+
 export interface DecorationItem {
     index: number | string;
     hoverMessage?: string;
+    problem?: LoadedProblem;
     decoration: number;
+}
+
+const problemSeverities: { [key: string]: vscode.DiagnosticSeverity } = {
+    error: vscode.DiagnosticSeverity.Error,
+    warning: vscode.DiagnosticSeverity.Warning,
+    information: vscode.DiagnosticSeverity.Information,
+    hint: vscode.DiagnosticSeverity.Hint,
+};
+
+const problemTags: { [key: string]: vscode.DiagnosticTag } = {
+    unnecessary: vscode.DiagnosticTag.Unnecessary,
+    deprecated: vscode.DiagnosticTag.Deprecated,
+};
+
+// compile problem configuration
+function loadProblem(problem: ProblemConfig): LoadedProblem {
+    let message = problem.message ?? '';
+    if (typeof message !== 'string') {
+        message = message.join('');
+    }
+    let severity = vscode.DiagnosticSeverity.Warning;
+    if (problem.severity !== undefined) {
+        if (!(problem.severity in problemSeverities)) {
+            throw `problem severity "${problem.severity}" not valid`;
+        }
+        severity = problemSeverities[problem.severity];
+    }
+    let code: LoadedProblem['code'] = problem.code;
+    if (problem.codeUrl !== undefined) {
+        code = { value: problem.code ?? problem.codeUrl, target: vscode.Uri.parse(problem.codeUrl) };
+    }
+    let tags: vscode.DiagnosticTag[] | undefined = undefined;
+    if (problem.tags !== undefined) {
+        tags = [];
+        for (const tag of problem.tags) {
+            if (!(tag in problemTags)) {
+                throw `problem tag "${tag}" not valid`;
+            }
+            tags.push(problemTags[tag]);
+        }
+    }
+    return {
+        message: message,
+        severity: severity,
+        source: problem.source ?? extensionName,
+        code: code,
+        tags: tags,
+    };
+}
+
+// replace $$, $<name> and $n by the matched values
+function expandProblemMessage(template: string, search: RegExpExecArray): string {
+    return template.replace(/\$(\$|<([^>]*)>|(\d+))/g, (all: string, token: string, name?: string, num?: string): string => {
+        if (token === '$') {
+            return '$';
+        }
+        if (name !== undefined) {
+            return search.groups?.[name] ?? '';
+        }
+        return search[Number(num)] ?? '';
+    });
 }
 
 export interface LoadedRegex {
@@ -97,6 +177,7 @@ export interface CacheRange {
 interface CachedEditorData {
     version: number;
     ranges: CacheRange[][];
+    diagnostics: vscode.Diagnostic[];
 }
 
 type ScopeType = 'global' | string;
@@ -107,6 +188,7 @@ class Parser {
     cacheEditorLimit: number;
     regexes: RegexEntry[];
     decorations: vscode.TextEditorDecorationType[];
+    diagnostics: vscode.DiagnosticCollection;
     cacheEditors: { [key: string]: CachedEditorData };
     cacheEditorList: string[];
     startZindex: number;
@@ -117,6 +199,7 @@ class Parser {
         this.cacheEditorLimit = 0;
         this.regexes = [];
         this.decorations = [];
+        this.diagnostics = vscode.languages.createDiagnosticCollection(`${extensionId}.${scope}`);
         this.cacheEditors = {};
         this.cacheEditorList = [];
         this.startZindex = (scope === "global") ? -100000 : 0;
@@ -180,6 +263,11 @@ class Parser {
                             hoverMessage = decoration.hoverMessage;
                         }
                     }
+                    let problem: LoadedProblem | undefined = undefined;
+                    if (decoration.problem) {
+                        currentRegexPath = `${childPath}/decorations`;
+                        problem = loadProblem(decoration.problem);
+                    }
                     // z-index for background level
                     zindex--;
                     if (decoration.backgroundColor) {
@@ -190,9 +278,11 @@ class Parser {
                     }
                     delete decoration.index;
                     delete decoration.hoverMessage;
+                    delete decoration.problem;
                     decorationList.push({
                         index: index,
                         hoverMessage: hoverMessage,
+                        problem: problem,
                         decoration: this.decorations.length,
                     });
                     this.decorations.push(vscode.window.createTextEditorDecorationType(decoration));
@@ -217,6 +307,7 @@ class Parser {
             this.decorations[i].dispose();
         }
         this.decorations = []
+        this.diagnostics.clear();
         this.cacheEditors = {};
         this.cacheEditorList = [];
         this.cacheEditorLimit = configuration.cacheLimit;
@@ -309,8 +400,13 @@ class Parser {
             this.decorations[i].dispose();
         }
         this.decorations = [];
+        this.diagnostics.dispose();
         this.cacheEditors = {};
         this.cacheEditorList = [];
+    }
+
+    clearDiagnostics(uri: vscode.Uri): void {
+        this.diagnostics.delete(uri);
     }
 
     resetDecorations(editor: vscode.TextEditor | undefined): void {
@@ -322,6 +418,7 @@ class Parser {
                 // disable old decoration
                 editor.setDecorations(this.decorations[i], []);
             }
+            this.diagnostics.delete(editor.document.uri);
             log.info(`${this.scope}: Reset decorations at "${editor.document.fileName}"`);
         }
         catch (error: any) {
@@ -340,6 +437,7 @@ class Parser {
                 // remove element on cache editor list
                 this.cacheEditorList.splice(this.cacheEditorList.indexOf(key), 1);
             }
+            this.diagnostics.delete(editor.document.uri);
             return;
         }
         if (!(key in this.cacheEditors)) {
@@ -352,8 +450,9 @@ class Parser {
             }
             this.cacheEditorList.push(key);
         }
-        this.cacheEditors[key] = { version: editor.document.version, ranges: [] };
+        this.cacheEditors[key] = { version: editor.document.version, ranges: [], diagnostics: [] };
         let cacheRanges: any[][] = [];
+        let diagnostics: vscode.Diagnostic[] = [];
         for (let i = 0; i < this.decorations.length; i++) {
             cacheRanges.push([]);
         }
@@ -408,6 +507,14 @@ class Parser {
                                     range: vsRange,
                                     line: editor.document.lineAt(vsRange.start.line)
                                 });
+                            }
+                            if (decoration.problem) {
+                                const problem: LoadedProblem = decoration.problem;
+                                let diagnostic = new vscode.Diagnostic(vsRange, expandProblemMessage(problem.message, search), problem.severity);
+                                diagnostic.source = problem.source;
+                                diagnostic.code = problem.code;
+                                diagnostic.tags = problem.tags;
+                                diagnostics.push(diagnostic);
                             }
                         }
                     }
@@ -469,6 +576,7 @@ class Parser {
         }
 
         if (useWithRegexes === false) {
+            this.diagnostics.delete(editor.document.uri);
             return;
         }
 
@@ -485,7 +593,8 @@ class Parser {
                 log.debug(`${this.scope}: Update decorations at "${editor.document.fileName}" with ${countDecoration} occurence(s) in ${(Date.now() - startTime)} millisecond(s)`);
                 log.info(`${this.scope}: Update decorations at "${editor.document.fileName}" with ${countDecoration} occurence(s)`);
             }
-            this.cacheEditors[key] = { version: editor.document.version, ranges: cacheRanges };
+            this.diagnostics.set(editor.document.uri, diagnostics);
+            this.cacheEditors[key] = { version: editor.document.version, ranges: cacheRanges, diagnostics: diagnostics };
             // search on custom treeview
             for (let i = 0; manager.customs && i < manager.customs.length; i++) {
                 if (key === manager.customs[i].uri) {
@@ -527,6 +636,7 @@ class Parser {
                         cacheRanges[i]
                     );
                 }
+                this.diagnostics.set(editor.document.uri, cachedData.diagnostics);
                 if (countDecoration > 0) {
                     log.debug(`${this.scope}: Cached decorations at "${editor.document.fileName}" with ${countDecoration} occurence(s) in ${(Date.now() - startTime)} millisecond(s)`);
                     log.info(`${this.scope}: Cached decorations at "${editor.document.fileName}" with ${countDecoration} occurence(s)`);
@@ -559,6 +669,7 @@ class Parser {
             for (let i = 0; i < visibleTextEditors.length; i++) {
                 this.resetDecorations(visibleTextEditors[i]);
             }
+            this.diagnostics.clear();
         }
     }
 

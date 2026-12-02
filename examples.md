@@ -67,6 +67,36 @@
   <img src="images/hoverMessage.png" >
 </p>
 
+## Example with problem
+
+`message` can use `$0..$n`, `$<name>` (capture groups) and `$$`.
+
+```jsonc
+"highlight.regex.regexes": [
+    {
+        "name": "TODO/FIXME problems",
+        "regexes": [
+            {
+                "regex": "\\b(?<tag>TODO|FIXME)\\b:?\\s*(?<text>.*)",
+                "decorations": [
+                    {
+                        "index": "tag",
+                        "color": "#FA0",
+                        "problem": {
+                            "message": "$<tag>: $<text>",
+                            "severity": "warning",
+                            "source": "todo",
+                            "code": "T001",
+                            "codeUrl": "https://example.com/todo"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+]
+```
+
 ## Highlight extra space end fo line
 ```jsonc
 "highlight.regex.regexes": [

@@ -1435,6 +1435,71 @@
 										"title": "overviewRulerLane",
 										"description": "The position in the overview ruler where the decoration should be rendered.(Left=1, Center=2, Right=4, Full=7)"
 									},
+									"problem": {
+										"type": "object",
+										"title": "problem",
+										"description": "Report the matched group in the Problems panel.",
+										"additionalProperties": false,
+										"required": [
+											"message"
+										],
+										"properties": {
+											"message": {
+												"type": [
+													"string",
+													"array"
+												],
+												"title": "message",
+												"description": "Problem message. Supports $0..$n, $<name> (capture groups) and $$.",
+												"items": {
+													"type": "string",
+													"title": "part of message"
+												}
+											},
+											"severity": {
+												"type": "string",
+												"title": "severity",
+												"description": "Problem severity (default: warning).",
+												"enum": [
+													"error",
+													"warning",
+													"information",
+													"hint"
+												]
+											},
+											"source": {
+												"type": "string",
+												"title": "source",
+												"description": "Problem source (default: Highlight regex)."
+											},
+											"code": {
+												"type": [
+													"string",
+													"number"
+												],
+												"title": "code",
+												"description": "Problem code."
+											},
+											"codeUrl": {
+												"type": "string",
+												"title": "codeUrl",
+												"description": "URI opened when clicking on the problem code."
+											},
+											"tags": {
+												"type": "array",
+												"title": "tags",
+												"description": "Problem tags.",
+												"uniqueItems": true,
+												"items": {
+													"type": "string",
+													"enum": [
+														"unnecessary",
+														"deprecated"
+													]
+												}
+											}
+										}
+									},
 									"rangeBehavior": {
 										"type": "number",
 										"title": "rangeBehavior",

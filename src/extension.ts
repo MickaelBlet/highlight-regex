@@ -161,6 +161,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         }, manager.configuration.delay);
     }
 
+    // Clear problems of closed document
+    vscode.workspace.onDidCloseTextDocument((document) => {
+        for (const scopeKey in manager.scopeManager.map) {
+            if (manager.scopeManager.map.hasOwnProperty(scopeKey)) {
+                manager.scopeManager.map[scopeKey].parser.clearDiagnostics(document.uri);
+            }
+        }
+    });
+
     // Change active editor
     vscode.window.onDidChangeActiveTextEditor((editor) => {
         log.debug(`event: onDidChangeTextDocument: ${editor?.document.uri.toString(true)} editor(s):`);
