@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## Version 3.1.0: December 2, 2026
 ### New Features
 * Decoration property `problem` (`message`, `severity`, `source`, `code`, `codeUrl`, `tags`) to report a matched group in the Problems panel; `message` supports `$0..$n`, `$<name>` and `$$`.
 * `hoverMessage` supports `$0..$n`, `$<name>` and `$$` (matched text is escaped).
