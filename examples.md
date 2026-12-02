@@ -54,7 +54,8 @@
                     },
                     {
                         "index": "groups",
-                        "color": "#0FF"
+                        "color": "#0FF",
+                        "hoverMessage": "Matched **$<groups>** after *$<example>* in \"$0\""
                     }
                 ]
             }
@@ -62,6 +63,8 @@
     }
 ]
 ```
+
+`hoverMessage` can use `$0..$n`, `$<name>` (capture groups) and `$$`; the matched text is escaped.
 
 <p align="center">
   <img src="images/hoverMessage.png" >
