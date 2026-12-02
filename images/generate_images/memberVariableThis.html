@@ -7,6 +7,22 @@
         text-shadow: 0px 0px 10px;
         font-style: italic;
     }
+    .oldvar {
+        text-decoration: underline wavy #FF80FF;
+        text-decoration-skip-ink: none;
+        text-underline-offset: 3px;
+    }
+    .hover {
+        position: absolute;
+        background: #222222;
+        color: #CCCCCC;
+        border-radius: 4px;
+        border: 1px solid #333333;
+        padding: 2px 8px;
+        font-size: 16px;
+        line-height: 22px;
+        white-space: nowrap;
+    }
     .this {
         font-weight: bold;
         font-style: italic;
@@ -17,13 +33,15 @@
 <pre>
 <span class="kw">class</span> <span class="class">Foo</span> {
   <span class="kw">public</span>:
-    <span class="fnc">Foo</span>():<span class="fnc highlight">value_</span>(<span class="number">42</span>), <span class="fnc">__reserved__</span>(<span class="number">42</span>) {}
+    <span class="fnc">Foo</span>():<span class="fnc highlight">value_</span>(<span class="number">42</span>), <span class="fnc">__reserved__</span>(<span class="number">42</span>), <span class="fnc oldvar">_count</span>(<span class="number">0</span>) {}
     <span class="kw">void</span> <span class="fnc">set</span>(<span class="kw">int</span> value) {
-        <span class="kw this">this</span>-&gt;<span class="mvar highlight">value_</span> = value; <span class="cmt"></span>
+        <span class="kw this">this</span>-&gt;<span class="mvar highlight">value_</span> = value;
+        ++<span class="mvar oldvar" id="target">_count</span>;
     }
   <span class="kw">private</span>:
     <span class="kw">int</span> <span class="mvar highlight">value_</span>;
     <span class="kw">int</span> <span class="mvar">__reserved__</span>; <span class="cmt">// not highlighted</span>
+    <span class="kw">int</span> <span class="mvar oldvar">_count</span>;
 };
 </pre>
 </body>

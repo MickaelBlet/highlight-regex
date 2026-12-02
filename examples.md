@@ -165,6 +165,8 @@
                     "|",
                     "(?<var>\\b\\w+_(?<!__+)\\b)",
                     "|",
+                    "\\b(?!__)(?<oldvar>_\\w+(?:_)?)\\b",
+                    "|",
                     "(?<this>\\bthis\\b)"
                 ], // not in string or comment or define
                 "regexFlag": "gm",
@@ -174,6 +176,13 @@
                         "index": "var", // \w+_
                         "fontWeight": "bold; text-shadow: 0px 0px 10px", // custom css
                         "fontStyle": "italic"
+                    },
+                    {
+                        "index": "oldvar",
+                        "overviewRulerColor": "#FF80FFFF",
+                        "overviewRulerLane": 4,
+                        "textDecoration": "underline wavy #FF80FF",
+                        "hoverMessage": "Old syntax"
                     },
                     {
                         "index": "this", // this
